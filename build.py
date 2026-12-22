@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Build the Wa3i (وعي) Arabic cybersecurity awareness site from content/.
+"""Builds the site of وعي from the texts in content/ and the drawings of the posters.
 
-Renders every Arabic collection to a clean right to left HTML page and builds the
-landing index, with October Awareness Month highlighted, a searchable glossary, a
-gamified checklist, and a phishing quiz game. Markdown is the source of truth, and
-the shared behavior in wa3i.js is inlined into every page.
-
+    pip install markdown
     python3 build.py
+
+Everything a visitor reads is in content/*.md and in the lists below. The posters are
+written as web pages in posters/, and each one is printed to PDF from a browser.
 """
 import html
 import json
@@ -16,300 +15,389 @@ import re
 import markdown
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = "SiteQ8/Wa3i"
-AUTHOR_AR = "علي العنزي"
-AD = str.maketrans("0123456789", "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")
-SITE_AR = "وعي"
-SITE_LAT = "Wa3i"
-SITE_TAGLINE = "دليل عربي مبسّط للأمن السيبراني: عادات تحميك، ومفاهيم تفهمها، وأطر الخليج التنظيمية، بلغة واضحة للجميع."
+REPO = "https://github.com/SiteQ8/Wa3i"
+SITE = "https://siteq8.github.io/Wa3i/"
 
-PAGES = [
-    {"slug": "october-awareness", "file": "october-awareness.md", "emoji": "\U0001F4C5",
-     "title": "شهر التوعية بالأمن السيبراني",
-     "desc": "أكتوبر شهر التوعية بالأمن السيبراني. سبع عادات أساسية يبدأ بها كل شخص هذا الشهر ليحمي حساباته وأجهزته وبياناته.",
-     "unit": "توصيات", "color": "#ea580c", "featured": True},
-    {"slug": "quiz", "file": "quiz.md", "emoji": "\U0001F3AF",
-     "title": "اختبر نفسك: هل هذه رسالة تصيّد؟",
-     "desc": "لعبة قصيرة تعرض عليك رسائل حقيقية، فاكتشف أيها تصيّد وأيها آمن، مع شرح فوري لكل إجابة ونتيجة في النهاية.",
-     "unit": "رسائل", "color": "#e11d48", "special": "quiz", "game": True},
-    {"slug": "personal-security", "file": "personal-security.md", "emoji": "\U0001F512",
-     "title": "الأمن الشخصي على الإنترنت",
-     "desc": "ثماني نصائح عملية لحماية حساباتك وهاتفك وخصوصيتك، من كلمات المرور والمصادقة الثنائية إلى الروابط المشبوهة وشبكات الواي فاي العامة.",
-     "unit": "نصائح", "color": "#0891b2"},
-    {"slug": "financial-security", "file": "financial-security.md", "emoji": "\U0001F4B3",
-     "title": "الأمان المالي والمصرفي",
-     "desc": "ثماني قواعد تحمي أموالك من الاحتيال المصرفي والرسائل المزيّفة باسم البنك وعروض الأرباح الوهمية، ومن الاحتيال الذي قد يأتي ممن تعرف.",
-     "unit": "قواعد", "color": "#059669"},
-    {"slug": "ai-security", "file": "ai-security.md", "emoji": "\U0001F916",
-     "title": "الذكاء الاصطناعي والأمن",
-     "desc": "سبع نصائح لزمن الذكاء الاصطناعي: من الأصوات والفيديوهات المزيّفة ورسائل الاحتيال المتقنة، إلى ما يجب ألا تكتبه في روبوتات المحادثة.",
-     "unit": "نصائح", "color": "#7c3aed"},
-    {"slug": "privacy", "file": "privacy.md", "emoji": "\U0001F510",
-     "title": "الخصوصية وحماية بياناتك",
-     "desc": "ثماني عادات تحفظ خصوصيتك، من ضبط الأذونات والحدّ من التتبّع إلى تقليل أثرك الرقمي واستعادة السيطرة على بياناتك ممن يجمعها.",
-     "unit": "عادات", "color": "#0284c7"},
-    {"slug": "for-parents-teachers", "file": "for-parents-teachers.md", "emoji": "\U0001F46A",
-     "title": "للمعلمين والأهل",
-     "desc": "ثماني إرشادات لحماية الأطفال والطلاب على الإنترنت وتعليمهم كيف يحمون أنفسهم، من الحوار والتنمر الإلكتروني إلى الرقابة الأبوية والألعاب.",
-     "unit": "إرشادات", "color": "#db2777"},
-    {"slug": "concepts", "file": "concepts.md", "emoji": "\U0001F4A1",
-     "title": "مفاهيم الأمن السيبراني",
-     "desc": "شرح مبسّط لعشرين مفهومًا في الأمن السيبراني، من جدار الحماية والتشفير إلى الثقة الصفرية والدفاع في العمق، بأمثلة من حياتك اليومية.",
-     "unit": "مفاهيم", "color": "#2563eb"},
-    {"slug": "small-business", "file": "small-business.md", "emoji": "\U0001F3E2",
-     "title": "الأمن للمؤسسات الصغيرة",
-     "desc": "عشر أساسيات تحمي أي عمل صغير دون ميزانية كبيرة: من الأساسيات المجانية والحد الأدنى من الصلاحيات إلى الاستعداد لبرامج الفدية وخطة الاستجابة للحوادث.",
-     "unit": "أساسيات", "color": "#6366f1"},
-    {"slug": "gulf-frameworks", "file": "gulf-frameworks.md", "emoji": "\U0001F4CB",
-     "title": "الأطر التنظيمية في الخليج",
-     "desc": "نظرة مبسّطة على أبرز الأطر التنظيمية للأمن السيبراني في الخليج ومعاييره الدولية، ما هو كل إطار، ولمن يوجّه، وعلامَ يركّز.",
-     "unit": "أطر", "color": "#14b8a6"},
-    {"slug": "glossary", "file": "glossary.md", "emoji": "\U0001F4D6",
-     "title": "مسرد المصطلحات",
-     "desc": "قاموس ثنائي اللغة لأهم مصطلحات الأمن السيبراني، إنجليزي وعربي مع شرح مختصر، قابل للبحث كي لا تحتار في الترجمة.",
-     "unit": "مصطلحًا", "color": "#2dd4bf", "special": "glossary"},
+# slug, title, what it holds, and the noun its parts are counted with (3 to 10, 11 and more)
+GUIDES = {
+    "personal-security": ("الأمن الشخصي على الإنترنت", "كلمات المرور والهاتف والشبكات العامة، وما تفعله إذا سرق حسابك.", ("نصائح", "نصيحة")),
+    "financial-security": ("الأمان المالي", "كيف تعرف المكالمة والرسالة المزيفة باسم البنك، ومتى تتصل به.", ("قواعد", "قاعدة")),
+    "privacy": ("الخصوصية وبياناتك", "ما تعرفه التطبيقات عنك، وكيف تقلله وتطلب حذفه.", ("عادات", "عادة")),
+    "ai-security": ("الذكاء الاصطناعي والاحتيال", "الأصوات المقلدة والمقاطع المصنوعة، وما لا تكتبه في أدوات المحادثة.", ("نصائح", "نصيحة")),
+    "for-parents-teachers": ("للأهل والمعلمين", "كيف تتحدث مع طفلك عن الإنترنت، وماذا تفعل في التنمر والابتزاز.", ("إرشادات", "إرشادا")),
+    "small-business": ("الأمن للمؤسسات الصغيرة", "ما تبدأ به شركة صغيرة ليس فيها فريق أمن ولا ميزانية كبيرة.", ("خطوات", "خطوة")),
+    "gulf-frameworks": ("الأطر التنظيمية في الخليج العربي", "من يصدر كل إطار في الدول الست، ومن يلتزم به.", ("أطر", "إطارا")),
+    "concepts": ("مفاهيم الأمن السيبراني", "من جدار الحماية إلى مفتاح المرور، كل مفهوم في سطور ومعه مثال.", ("مفاهيم", "مفهوما")),
+    "glossary": ("مسرد المصطلحات", "المصطلح بالعربية والإنجليزية ومعناه في سطر، ومعه بحث.", ("مصطلحات", "مصطلحا")),
+    "october-awareness": ("أكتوبر شهر التوعية", "سبع خطوات لأسبوع واحد، وقائمة تطبعها، وملصقات لمكان العمل أو المدرسة.", ("خطوات", "خطوة")),
+}
+QUIZ = ("هل هذه رسالة احتيال؟", "رسائل كتبت على مثال ما يصل إلى الناس، تحكم عليها ثم ترى علاماتها.", ("رسائل", "رسالة"))
+CHECKLIST = ("قائمة أكتوبر", "ثماني خطوات تضع علامة على ما أنجزته منها، أو تطبعها وتعلقها في مكان العمل أو المدرسة أو البيت.")
+
+GROUPS = [
+    ("for-you", "لك", ["personal-security", "financial-security", "privacy", "ai-security"]),
+    ("for-family", "لأهلك وطلابك", ["for-parents-teachers"]),
+    ("for-work", "لعملك", ["small-business", "gulf-frameworks"]),
+    ("to-learn", "لتفهم أكثر", ["concepts", "glossary"]),
+]
+ORDER = [slug for _, _, slugs in GROUPS for slug in slugs]
+
+# The message of the home page, and why each marked part of it is suspicious.
+SAMPLE = ("عميلنا العزيز، [[سيوقف حسابك خلال 24 ساعة]] إذا لم تدخل الرابط [[bank-update.example]] "
+          "وتكتب [[رقم البطاقة والرمز السري]].")
+SAMPLE_WHY = ["يهددك ويستعجلك حتى لا تفكر", "الرابط لا يعود إلى موقع البنك", "البنك لا يطلب رمزك السري في رسالة"]
+
+POSTERS = [
+    {"slug": "phishing", "name": "رسائل الاحتيال", "title": "توقف قبل أن تضغط", "sub": "أربع علامات تكشف رسالة الاحتيال",
+     "points": [("تستعجلك أو تهددك", "الجهة الرسمية لا توقف حسابك خلال ساعات برسالة"),
+                ("رابط لا يشبه الموقع", "حرف واحد مختلف يأخذك إلى موقع آخر"),
+                ("تطلب رمزا أو كلمة مرور", "البنك لا يطلبهما برسالة ولا بمكالمة"),
+                ("جائزة لم تشترك فيها", "من يطلب رسما لتستلمها يريد بطاقتك")],
+     "end": "اترك الرابط، وافتح الموقع أو التطبيق كما تفعل كل يوم."},
+    {"slug": "passwords", "name": "كلمات المرور", "title": "لكل حساب كلمة مرور", "sub": "إذا تسرب موقع واحد جرب السارق كلمتك في البقية",
+     "points": [("اجعلها طويلة", "أربع كلمات لا رابط بينها أقوى من رموز تنساها"),
+                ("لا تكررها", "لكل حساب كلمة تخصه"),
+                ("استخدم مدير كلمات المرور", "يحفظها كلها، وتحفظ أنت واحدة"),
+                ("شغل المصادقة الثنائية", "من سرق الكلمة وحدها لا يدخل")],
+     "end": "ابدأ الليلة ببريدك وحسابك البنكي."},
+    {"slug": "updates", "name": "التحديث والنسخ الاحتياطي", "title": "لا تؤجل التحديث", "sub": "التحديث يسد ثغرة يعرفها المهاجمون",
+     "points": [("شغل التحديث التلقائي", "في الهاتف والحاسوب والمتصفح"),
+                ("انسخ ملفاتك", "نسخة على قرص خارجي ونسخة في السحابة"),
+                ("جرب الاستعادة", "افتح ملفا من النسخة لتعرف أنها تعمل"),
+                ("اقفل جهازك", "كلما قمت عنه ولو دقيقة واحدة")],
+     "end": "اترك جهازك على الشاحن الليلة ليأخذ تحديثه."},
 ]
 
-CHROME = ('<div class="progress" id="progress"></div>\n'
-          '<button class="totop" id="totop" aria-label="أعلى الصفحة">\u2191</button>\n')
+# The code on the posters: the address of the site, 29 by 29, a string for each row.
+QR = json.load(open(os.path.join(HERE, "posters", "qr.json"), encoding="utf-8"))
 
 
-def esc(s):
-    return html.escape(str(s))
+def esc(text):
+    return html.escape(str(text))
 
 
-def ar(n):
-    return str(n).translate(AD)
+def read(name):
+    with open(os.path.join(HERE, "content", name), encoding="utf-8") as fh:
+        return fh.read()
 
 
-def head(title, desc, css):
-    return (
-        '<!doctype html>\n<html lang="ar" dir="rtl"><head>\n'
-        '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '<title>' + esc(title) + '</title>\n'
-        '<meta name="description" content="' + esc(desc) + '">\n'
-        '<meta property="og:title" content="' + esc(title) + '">\n'
-        '<meta property="og:description" content="' + esc(desc) + '">\n'
-        '<meta property="og:type" content="website">\n'
-        '<meta property="og:locale" content="ar_AR">\n'
-        '<meta property="og:image" content="https://siteq8.github.io/Wa3i/og.png">\n'
-        '<meta name="twitter:card" content="summary_large_image">\n'
-        '<meta name="twitter:image" content="https://siteq8.github.io/Wa3i/og.png">\n'
-        '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-        '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">\n'
-        '<link rel="stylesheet" href="' + css + '">\n'
-        '</head>\n<body>\n' + CHROME
-    )
+def write(path, text):
+    with open(os.path.join(HERE, path), "w", encoding="utf-8") as fh:
+        fh.write(text)
 
 
-def topbar(home, links):
-    nav = "".join('<a href="' + href + '">' + esc(text) + "</a>" for text, href in links)
-    return ('<div class="topbar"><div class="wrap">'
-            '<a class="brand" href="' + home + '"><span class="logo">\U0001F6E1\uFE0F</span>'
-            '<span class="ar-name">' + SITE_AR + "</span></a>"
-            '<nav class="topnav">' + nav + "</nav></div></div>\n")
+def rows(name):
+    return [[cell.strip() for cell in line.split("|")] for line in read(name).splitlines() if "|" in line]
 
 
-def site_footer():
-    js = open(os.path.join(HERE, "wa3i.js"), encoding="utf-8").read()
-    return ('<footer class="sitefoot"><div class="wrap">'
-            '<span>هذا الدليل مفتوح المصدر، <a href="https://github.com/' + REPO + '">شارك في تطويره</a>.</span>'
-            '<span>بقلم <a href="https://github.com/SiteQ8">علي العنزي</a> &middot; <a href="https://3li.info">الموقع الشخصي</a></span>'
-            "</div></footer>\n<script>" + js + "</script>\n")
+def counted(number, nouns):
+    """3 نصائح and 12 نصيحة"""
+    few, many = nouns
+    return f"{number} {few if 3 <= number % 100 <= 10 else many}"
 
 
-def count_tips(page):
-    text = open(os.path.join(HERE, "content", page["file"]), encoding="utf-8").read()
-    if page.get("special") in ("glossary", "quiz"):
-        return len([ln for ln in text.splitlines() if "|" in ln])
-    return len(re.findall(r"^## \d+\.", text, re.M))
+def size(slug):
+    if slug in ("glossary", "quiz"):
+        return len(rows(slug + ".md"))
+    return len(re.findall(r"^## \d+\.", read(slug + ".md"), re.M))
 
 
-def md_body(path):
-    text = open(path, encoding="utf-8").read()
-    body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
-    body = re.sub(r"<h2>(\d+)\.\s*", lambda m: '<h2 class="reveal"><span class="n">' + ar(m.group(1)) + "</span> ", body)
-    body = body.replace("<p>", '<p class="reveal">')
-    return body
+def minutes(text):
+    number = max(1, round(len(re.findall(r"\w+", text)) / 170))
+    if number < 3:
+        return ("دقيقة واحدة", "دقيقتين")[number - 1]
+    return counted(number, ("دقائق", "دقيقة"))
 
 
-def glossary_html(page):
-    lines = [ln for ln in open(os.path.join(HERE, "content", page["file"]), encoding="utf-8").read().splitlines() if "|" in ln]
-    items = ""
-    for ln in lines:
-        parts = [p.strip() for p in ln.split("|")]
-        term, dfn = (parts + ["", ""])[:2]
-        search = (term + " " + dfn).lower()
-        items += ('<div class="term" data-s="' + esc(search) + '">'
-                  '<div class="ar-term-big">' + esc(term) + "</div>"
-                  '<div class="def">' + esc(dfn) + "</div></div>\n")
-    n = len(lines)
-    out = '<div class="gsearch"><span class="gico">\U0001F50D</span><input id="q" type="text" placeholder="ابحث في المصطلحات..." autocomplete="off"></div>\n'
-    out += '<div class="gcount">عرض <b id="gc">' + ar(n) + '</b> من ' + ar(n) + ' مصطلحًا</div>\n'
-    out += '<div class="terms" id="terms">\n' + items + "</div>\n"
-    out += '<div class="gempty" id="gempty">لا توجد نتائج مطابقة، <b>جرّب كلمة أخرى.</b></div>\n'
-    return out
+def marked(text):
+    """[[ ]] is a part of a message that gives it away"""
+    return re.sub(r"\[\[(.+?)\]\]", r"<mark>\1</mark>", esc(text))
 
 
-def page_footer_links(edit):
-    return ('<div class="pagefoot"><div class="row">'
-            '<span class="grow">هذه إرشادات عامة للتوعية، وليست بديلًا عن استشارة مختص عند الحاجة، فخذ منها ما يناسبك.</span>'
-            '</div><div class="row" style="margin-top:12px">'
-            '<a href="../">&larr; كل الأدلة</a>'
-            '<span class="fdot"></span>'
-            '<a href="' + edit + '">حسّن هذه الصفحة</a></div></div>\n')
+# ------------------------------------------------------------------ the frame
+
+def guide_parts(path):
+    """The notice and the tour of the home page are written by another script. They stay when the page is built again."""
+    full = os.path.join(HERE, path)
+    old = open(full, encoding="utf-8").read() if os.path.exists(full) else ""
+    style = re.search(r'<link rel="stylesheet" href="about/guide\.css">\n', old)
+    block = re.search(r"<!-- guide -->.*?<!-- /guide -->\n", old, re.S)
+    return (style.group(0) if style else ""), (block.group(0) if block else "")
 
 
-def build_page(page):
-    edit = "https://github.com/" + REPO + "/edit/main/content/" + page["file"]
-    n = count_tips(page)
-    out = head(page["title"] + " | " + SITE_AR, page["desc"], "../style.css")
-    out += topbar("../", [("كل الأدلة", "../"), ("المستودع", "https://github.com/" + REPO)])
-    out += '<main class="wrap prose" style="--cat:' + page["color"] + '">\n'
-    out += "<h1>" + esc(page["title"]) + "</h1>\n"
-    out += ('<div class="byline">بقلم <a href="https://github.com/SiteQ8">' + esc(AUTHOR_AR) + "</a>"
-            '<span class="dot"></span>' + ar(n) + " " + page["unit"]
-            + '<span class="dot"></span><a href="../">أدلة أخرى</a></div>\n')
-    if page["slug"] == "october-awareness":
-        out += ('<a class="callout" href="october-checklist.html">'
-                '<span class="cico">\U0001F4CB</span>'
-                '<span>حمّل <b>قائمة أكتوبر القابلة للطباعة</b> وشاركها في عملك أو مدرستك أو بيتك.</span>'
-                '<span class="cgo">&larr;</span></a>\n')
-        out += ('<div class="callout postercall"><span class="cico">\U0001F5BC\uFE0F</span>'
-                '<span>ملصقات أكتوبر للطباعة: '
-                '<a href="../posters/wa3i-poster-phishing.pdf">التصيّد</a> &middot; '
-                '<a href="../posters/wa3i-poster-passwords.pdf">كلمات المرور</a> &middot; '
-                '<a href="../posters/wa3i-poster-updates.pdf">التحديث والنسخ الاحتياطي</a>'
-                '، اطبعها وعلّقها في عملك أو مدرستك.</span></div>\n')
-    if page.get("special") == "glossary":
-        out += glossary_html(page)
-    else:
-        out += md_body(os.path.join(HERE, "content", page["file"])) + "\n"
-    out += page_footer_links(edit)
-    out += "</main>\n" + site_footer() + "</body></html>\n"
-    with open(os.path.join(HERE, "content", page["slug"] + ".html"), "w", encoding="utf-8") as fh:
-        fh.write(out)
+def page(path, title, desc, main, here="", cls=""):
+    up = "../" if "/" in path else ""
+    style, guide = guide_parts(path)
+    links = [("content/quiz.html", "الاختبار", "quiz"), ("content/glossary.html", "المصطلحات", "glossary"), ("about/", "عن الموقع", "about")]
+    if here != "home":
+        links.insert(0, ("#guides", "الأدلة", "guides"))
+    nav = "".join(f'<a class="nav" href="{up}{href}"{" aria-current=page" if key == here else ""}>{text}</a>\n      ' for href, text, key in links)
+    if here == "home":
+        nav += '<button type="button" class="nav" data-tour>جولة</button>\n      '
+    name = title if here == "home" else f"{title} | وعي"
+    write(path, f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(name)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta property="og:title" content="{esc(name)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_KW">
+<meta property="og:image" content="{SITE}about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="{up}about/mark.svg">
+<link rel="stylesheet" href="{up}style.css">
+{style}</head>
+<body{f' class="{cls}"' if cls else ''}>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{up or './'}"><img src="{up}about/mark.svg" width="44" height="44" alt="">وعي</a>
+    <nav aria-label="أقسام الموقع">
+      {nav.rstrip()}
+    </nav>
+  </div>
+</header>
+{main}
+<footer class="foot">
+  <div class="wrap">
+    <p>كتبه <a href="{up}about/">علي العنزي</a>، وهو إرشاد عام للتوعية لا يغني عن مختص إذا وقع لك حادث.</p>
+    <p><a href="{REPO}">النصوص والشيفرة على GitHub</a> برخصة MIT</p>
+  </div>
+</footer>
+<script src="{up}wa3i.js" defer></script>
+{guide}</body>
+</html>
+""")
 
 
-def build_quiz(page):
-    lines = [ln for ln in open(os.path.join(HERE, "content", page["file"]), encoding="utf-8").read().splitlines() if "|" in ln]
-    data = []
-    for ln in lines:
-        m, verdict, e = [p.strip() for p in ln.split("|")]
-        data.append({"m": m, "p": verdict == "phishing", "e": e})
-    edit = "https://github.com/" + REPO + "/edit/main/content/" + page["file"]
-    out = head(page["title"] + " | " + SITE_AR, page["desc"], "../style.css")
-    out += topbar("../", [("كل الأدلة", "../"), ("المستودع", "https://github.com/" + REPO)])
-    out += '<main class="wrap prose quiz-page" style="--cat:' + page["color"] + '">\n'
-    out += "<h1>اختبر نفسك: هل هذه رسالة تصيّد؟</h1>\n"
-    out += ('<div class="byline">بقلم <a href="https://github.com/SiteQ8">' + esc(AUTHOR_AR) + "</a>"
-            '<span class="dot"></span>' + ar(len(data)) + " رسائل"
-            '<span class="dot"></span><a href="../">أدلة أخرى</a></div>\n')
-    out += '<p class="quiz-intro">تصلك كل يوم رسائل، بعضها حقيقي وبعضها فخّ، فهل تميّز بينها؟ اقرأ كل رسالة ثم قرّر إن كانت تصيّدًا أم آمنة، وستعرف الجواب فورًا مع شرحه.</p>\n'
-    out += '<div id="quiz">\n'
-    out += '<div id="q-progwrap"><div class="q-progbar"><span id="q-bar"></span></div><span id="q-prog"></span></div>\n'
-    out += '<div id="q-card" class="q-card">'
-    out += '<div class="q-label"><span class="q-dot"></span> رسالة واردة</div>'
-    out += '<div id="q-msg" class="q-msg"></div>'
-    out += ('<div id="q-btns" class="q-btns">'
-            '<button id="q-yes" class="q-btn phish">\U0001F3A3 تصيّد</button>'
-            '<button id="q-no" class="q-btn safe">\u2705 آمنة</button></div>')
-    out += '<div id="q-fb" class="q-fb"></div>'
-    out += '<button id="q-next" class="q-next"></button>'
-    out += "</div>\n"
-    out += '<div id="q-result" class="q-result"></div>\n'
-    out += '<script id="quiz-data" type="application/json">' + json.dumps(data, ensure_ascii=False) + "</script>\n"
-    out += page_footer_links(edit)
-    out += "</main>\n" + site_footer() + "</body></html>\n"
-    with open(os.path.join(HERE, "content", page["slug"] + ".html"), "w", encoding="utf-8") as fh:
-        fh.write(out)
+# ------------------------------------------------------------------ the pages
+
+def build_guide(slug):
+    title, desc, nouns = GUIDES[slug]
+    text = read(slug + ".md")
+    body = markdown.markdown(text, extensions=["sane_lists"])
+    toc = []
+
+    def heading(found):
+        number, words = found.group(1), found.group(2)
+        latin = re.match(r"(.+?) \(([A-Za-z0-9][^()]*)\)$", words)
+        name, second = (latin.group(1), latin.group(2)) if latin else (words, "")
+        toc.append(f'<li><a href="#n{number}">{name}</a></li>')
+        small = f' <small lang="en" dir="ltr">{second}</small>' if second else ""
+        return f'<h2 id="n{number}"><b>{number}</b><span>{name}{small}</span></h2>'
+
+    body = re.sub(r"<h2>(\d+)\.\s*(.+?)</h2>", heading, body)
+    intro, rest = body.split("<h2", 1)
+    extra = october_extra("../") if slug == "october-awareness" else ""
+    others = ORDER if slug in ORDER else ["personal-security"]
+    following = others[(others.index(slug) + 1) % len(others)] if slug in ORDER else "personal-security"
+    page(f"content/{slug}.html", title, desc, f"""<main class="wrap read">
+  <details class="toc" open>
+    <summary>في هذه الصفحة</summary>
+    <ol>
+      {chr(10).join('      ' + item for item in toc).strip()}
+    </ol>
+  </details>
+  <article>
+    <h1>{esc(title)}</h1>
+    <p class="meta">{counted(size(slug), nouns)}، تقرؤها في {minutes(text)}</p>
+    <div class="intro">{intro.strip()}</div>
+{extra}<h2{rest}
+    <div class="after">
+      <a class="next" href="{following}.html"><span>الدليل التالي</span>{esc(GUIDES[following][0])}</a>
+      <p>وجدت خطأ أو عندك إضافة، <a href="{REPO}/edit/main/content/{slug}.md">عدل النص على GitHub</a>.</p>
+    </div>
+  </article>
+</main>""", here=slug)
 
 
-def build_index():
-    desc = "وعي، دليل عربي مبسّط للأمن السيبراني من علي العنزي. عادات تحميك، مفاهيم تفهمها، أمن المؤسسات الصغيرة، أطر الخليج، ومسرد مصطلحات، مع لعبة لاكتشاف التصيّد وقائمة أكتوبر التفاعلية."
-    n_guides = len(PAGES)
-    n_tips = sum(count_tips(p) for p in PAGES if p.get("special") not in ("glossary", "quiz"))
-    n_terms = sum(count_tips(p) for p in PAGES if p.get("special") == "glossary")
-    n_quiz = sum(count_tips(p) for p in PAGES if p.get("special") == "quiz")
-    stats = [(n_guides, "أدلة تفاعلية"), (n_tips, "نصيحة عملية"), (n_terms, "مصطلحًا"), (n_quiz, "رسائل لتختبر نفسك")]
+def october_extra(up):
+    posters = "".join(
+        f'<li><a href="{up}posters/wa3i-poster-{p["slug"]}.pdf"><img src="{up}posters/wa3i-poster-{p["slug"]}.webp" width="420" height="594" loading="lazy" alt="ملصق {p["name"]}">'
+        f'{p["name"]}</a></li>' for p in POSTERS)
+    return f"""    <div class="handout">
+      <p><a href="{up}content/october-checklist.html">قائمة أكتوبر</a> فيها الخطوات كلها في صفحة واحدة تطبعها، وهذه ملصقات بصيغة PDF لمكان العمل أو المدرسة.</p>
+      <ul class="posters">{posters}</ul>
+    </div>
+"""
 
-    out = head(SITE_AR + " | دليل الأمن السيبراني بالعربية", desc, "style.css")
-    out += topbar("./", [("المستودع", "https://github.com/" + REPO)])
-    out += '<main class="wrap">\n<section class="hero">\n'
-    out += '<span class="kicker">\U0001F6E1\uFE0F توعية بالأمن السيبراني</span>\n'
-    out += '<h1 class="bigname">' + SITE_AR + "</h1>\n"
-    out += '<p class="lede">' + esc(SITE_TAGLINE) + "</p>\n"
-    out += "</section>\n"
-    out += ('<div class="banner reveal">'
-            '<span class="tag">أكتوبر</span>'
-            '<h2>أكتوبر شهر التوعية بالأمن السيبراني</h2>'
-            '<p>شهر يذكّرنا أن حماية أنفسنا على الإنترنت عادة يومية لا تحتاج إلى خبرة تقنية، فابدأ هذا الشهر بسبع خطوات بسيطة تحمي حساباتك وأجهزتك وبياناتك.</p>'
-            '<div class="banner-cta">'
-            '<a class="cta" href="content/october-awareness.html">ابدأ بأساسيات أكتوبر &larr;</a>'
-            '<a class="cta ghost" href="content/october-checklist.html">\U0001F4CB اطبع قائمة أكتوبر</a>'
-            '</div></div>\n')
-    out += '<div class="stats reveal">'
-    for c, lbl in stats:
-        out += ('<div class="stat"><div class="snum" data-count="' + str(c) + '">' + ar(c) + "</div>"
-                '<div class="slbl">' + lbl + "</div></div>")
-    out += "</div>\n"
-    out += '<div class="sec-head"><h2 class="sec-title">تصفّح الأدلة</h2></div>\n'
-    out += '<section class="cards">\n'
-    for p in PAGES:
-        cls = "card reveal"
-        pill = ""
-        if p.get("featured"):
-            cls += " feat"
-            pill = '<span class="tagpill amber">أكتوبر</span>'
-        if p.get("game"):
-            cls += " game"
-            pill = '<span class="tagpill rose">\U0001F3AE لعبة</span>'
-        out += ('<a class="' + cls + '" style="--cat:' + p["color"] + '" href="content/' + p["slug"] + '.html">'
-                '<span class="chip">' + p["emoji"] + "</span>"
-                "<h3>" + pill + esc(p["title"]) + "</h3>"
-                "<p>" + esc(p["desc"]) + "</p>"
-                '<span class="go">' + ar(count_tips(p)) + " " + p["unit"] + " &larr;</span>"
-                "</a>\n")
-    out += "</section>\n</main>\n" + site_footer() + "</body></html>\n"
-    with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(out)
+
+def build_glossary():
+    title, desc, nouns = GUIDES["glossary"]
+    terms = rows("glossary.md")
+    items = "\n".join(
+        f'    <div class="term"><dt>{esc(ar)} <small lang="en" dir="ltr">{esc(en)}</small></dt><dd>{esc(meaning)}</dd></div>'
+        for ar, en, meaning in terms)
+    page("content/glossary.html", title, desc, f"""<main class="wrap plain">
+  <h1>{title}</h1>
+  <p class="meta">{counted(len(terms), nouns)} بالعربية والإنجليزية</p>
+  <div class="find">
+    <label for="q">ابحث بالعربية أو بالإنجليزية</label>
+    <input id="q" type="search" autocomplete="off">
+    <p id="found" role="status" data-all="{len(terms)}"></p>
+  </div>
+  <dl class="terms">
+{items}
+  </dl>
+  <p class="none" id="none" hidden>لا يوجد مصطلح بهذه الكلمة، جرب جزءا منها أو اكتبها بالإنجليزية.</p>
+</main>""", here="glossary")
+
+
+def build_quiz():
+    title, desc, nouns = QUIZ
+    data = [{"m": marked(message), "p": verdict == "phishing", "e": reason} for message, verdict, reason in rows("quiz.md")]
+    first = data[0]["m"].replace("<mark>", "").replace("</mark>", "")
+    page("content/quiz.html", title, desc, f"""<main class="wrap plain quiz" id="quiz">
+  <h1>{title}</h1>
+  <p class="lead">اقرأ كل رسالة ثم احكم عليها، ويظهر لك السبب بعد كل جواب.</p>
+  <div class="bar" aria-hidden="true"><i id="q-bar"></i></div>
+  <p class="count" id="q-count">الرسالة 1 من {len(data)}</p>
+  <section id="q-card" aria-live="polite">
+    <blockquote id="q-msg">{first}</blockquote>
+    <div class="answers" id="q-ask">
+      <button type="button" class="btn" data-answer="phishing">احتيال</button>
+      <button type="button" class="btn" data-answer="safe">سليمة</button>
+    </div>
+    <div class="verdict" id="q-why" hidden>
+      <h2 id="q-verdict"></h2>
+      <p id="q-reason"></p>
+      <button type="button" class="btn first" id="q-next"></button>
+    </div>
+  </section>
+  <section id="q-end" hidden>
+    <h2 id="q-score"></h2>
+    <p id="q-word"></p>
+    <div class="answers">
+      <button type="button" class="btn first" id="q-again">أعد الاختبار</button>
+      <button type="button" class="btn" id="q-send">أرسل نتيجتك</button>
+    </div>
+    <p>راجع <a href="financial-security.html">الأمان المالي</a> إذا كثرت عليك رسائل البنوك، و<a href="ai-security.html">الذكاء الاصطناعي والاحتيال</a> للأصوات والمقاطع المصنوعة.</p>
+  </section>
+  <script id="quiz-data" type="application/json">{json.dumps(data, ensure_ascii=False)}</script>
+</main>""", here="quiz")
 
 
 def build_checklist():
-    items = [ln.strip() for ln in open(os.path.join(HERE, "content", "october-checklist.md"), encoding="utf-8").read().splitlines() if ln.strip()]
-    out = head("قائمة أكتوبر للأمن السيبراني | " + SITE_AR,
-               "قائمة تحقق تفاعلية وقابلة للطباعة لشهر التوعية بالأمن السيبراني: ثماني خطوات بسيطة تحمي حساباتك وأجهزتك وبياناتك.", "../style.css")
-    out += topbar("../", [("كل الأدلة", "../"), ("المستودع", "https://github.com/" + REPO)])
-    out += '<main class="wrap checklist" style="--cat:#ea580c">\n'
-    out += '<div class="cl-head"><span class="cl-badge">أكتوبر</span>'
-    out += "<h1>قائمة أكتوبر للأمن السيبراني</h1>"
-    out += '<p class="cl-sub">ثماني خطوات بسيطة لشهر التوعية، أنجزها واحدة واحدة، أو اطبعها وعلّقها وشاركها في عملك أو مدرستك أو بيتك.</p>'
-    out += '<button class="printbtn noprint" onclick="window.print()">\U0001F5A8 اطبع القائمة</button></div>\n'
-    out += ('<div class="cl-progress noprint"><div class="cl-track"><span id="cl-bar"></span></div>'
-            '<span class="cl-lbl" id="cl-lbl"></span></div>\n')
-    out += '<ul class="cl-list" id="cl-list">\n'
-    for it in items:
-        out += '<li><label><input type="checkbox"><span class="box"></span><span class="txt">' + esc(it) + "</span></label></li>\n"
-    out += "</ul>\n"
-    out += '<div class="cl-done" id="cl-done"><span class="cl-done-emoji">\U0001F389</span><b>أحسنت!</b> أكملت قائمة أكتوبر، فأنت الآن أصعب هدفًا بكثير. شارك القائمة مع من تحب.</div>\n'
-    out += '<div class="cl-foot">وعي &middot; دليل الأمن السيبراني بالعربية</div>\n'
-    out += '<div class="pagefoot noprint"><div class="row"><a href="october-awareness.html">&larr; العودة إلى أساسيات أكتوبر</a></div></div>\n'
-    out += "</main>\n" + site_footer().replace('<footer class="sitefoot">', '<footer class="sitefoot noprint">') + "</body></html>\n"
-    with open(os.path.join(HERE, "content", "october-checklist.html"), "w", encoding="utf-8") as fh:
-        fh.write(out)
+    title, desc = CHECKLIST
+    items = [line.strip() for line in read("october-checklist.md").splitlines() if line.strip()]
+    boxes = "\n".join(f'    <li><label><input type="checkbox"><span>{esc(item)}</span></label></li>' for item in items)
+    page("content/october-checklist.html", title, desc, f"""<main class="wrap plain checklist">
+  <h1>{title}</h1>
+  <p class="lead">{desc}</p>
+  <p class="count" id="done" role="status">أنجزت 0 من {len(items)}</p>
+  <ul id="list">
+{boxes}
+  </ul>
+  <p class="answers"><button type="button" class="btn first" id="print">اطبع القائمة</button> <a class="btn" href="october-awareness.html">شرح الخطوات</a></p>
+</main>""", here="october", cls="sheet")
+
+
+def build_home():
+    parts = iter(range(1, 9))
+    message = re.sub(r"</mark>", lambda _: f"<sup>{next(parts)}</sup></mark>", marked(SAMPLE))
+    message = message.replace("bank-update.example", '<bdi dir="ltr">bank-update.example</bdi>')
+    why = "".join(f"<li>{esc(reason)}</li>" for reason in SAMPLE_WHY)
+    groups = ""
+    for key, name, slugs in GROUPS:
+        items = "".join(
+            f'\n      <li><a href="content/{slug}.html">{esc(GUIDES[slug][0])}</a><p>{esc(GUIDES[slug][1])}</p><span>{counted(size(slug), GUIDES[slug][2])}</span></li>'
+            for slug in slugs)
+        groups += f"""
+  <section class="group" id="{key}">
+    <h3>{name}</h3>
+    <ul>{items}
+    </ul>
+  </section>"""
+    posters = "".join(
+        f'<li><a href="posters/wa3i-poster-{p["slug"]}.pdf"><img src="posters/wa3i-poster-{p["slug"]}.webp" width="420" height="594" loading="lazy" alt="ملصق {p["name"]}">{p["name"]}</a></li>'
+        for p in POSTERS)
+    quiz = size("quiz")
+    page("index.html", "وعي، الأمن السيبراني بالعربية",
+         "أدلة قصيرة بالعربية تحمي حساباتك ومالك وأهلك من الاحتيال، مع اختبار ومسرد مصطلحات وملصقات للطباعة، كتبها علي العنزي.",
+         f"""<main>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1>توقف قبل أن تضغط</h1>
+      <p>أغلب الاحتيال يبدأ برسالة تستعجلك، وفي «وعي» أدلة قصيرة تحمي حساباتك ومالك وأهلك، كتبها علي العنزي لمن لا يعمل في التقنية.</p>
+      <p class="go"><a class="btn first" href="content/quiz.html">اختبر نفسك في {counted(quiz, QUIZ[2])}</a> <a class="btn" href="#guides">اقرأ الأدلة</a></p>
+    </div>
+    <figure class="sample">
+      <figcaption>رسالة نصية من رقم غير معروف</figcaption>
+      <blockquote>{message}</blockquote>
+      <ol>{why}</ol>
+    </figure>
+  </div>
+</div>
+<div class="wrap guides" id="guides">
+  <h2>الأدلة</h2>{groups}
+</div>
+<section class="october" id="october">
+  <div class="wrap">
+    <div>
+      <h2>مواد شهر أكتوبر</h2>
+      <p>أكتوبر شهر التوعية بالأمن السيبراني، وهذه مواد جاهزة لمن يريد أن يعد له في عمله أو مدرسته.</p>
+      <ul class="plainlist">
+        <li><a href="content/october-awareness.html">سبع خطوات لأسبوع واحد</a></li>
+        <li><a href="content/october-checklist.html">قائمة تنجزها هنا أو تطبعها</a></li>
+      </ul>
+    </div>
+    <ul class="posters">{posters}</ul>
+  </div>
+</section>
+</main>""", here="home")
+
+
+# ---------------------------------------------------------------- the posters
+
+def qr_path():
+    return "".join(f"M{x} {y}h1v1h-1z" for y, line in enumerate(QR) for x, dot in enumerate(line) if dot == "1")
+
+
+def build_posters():
+    for poster in POSTERS:
+        points = "".join(f"<li><b>{number}</b><div><h2>{esc(name)}</h2><p>{esc(why)}</p></div></li>" for number, (name, why) in enumerate(poster["points"], 1))
+        write(f"posters/wa3i-poster-{poster['slug']}.html", f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملصق وعي: {esc(poster['name'])}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="../about/mark.svg">
+<link rel="stylesheet" href="poster.css">
+</head>
+<body class="{poster['slug']}">
+<header>
+  <h1>{esc(poster['title'])}</h1>
+  <p>{esc(poster['sub'])}</p>
+</header>
+<ol>{points}</ol>
+<p class="end">{esc(poster['end'])}</p>
+<footer>
+  <img src="../about/mark.svg" width="64" height="64" alt="">
+  <div><strong>وعي</strong><span dir="ltr">siteq8.github.io/Wa3i</span></div>
+  <p>ضع كاميرا هاتفك على الرمز لتقرأ الأدلة وتجرب الاختبار</p>
+  <svg viewBox="-2 -2 33 33" width="112" height="112" role="img" aria-label="رمز يفتح موقع وعي"><path d="M-2 -2h33v33h-33z" fill="#fff"/><path d="{qr_path()}" fill="#0b2229" shape-rendering="crispEdges"/></svg>
+</footer>
+</body>
+</html>
+""")
 
 
 def build():
-    for p in PAGES:
-        if p.get("special") == "quiz":
-            build_quiz(p)
-        else:
-            build_page(p)
-    build_index()
+    for slug in GUIDES:
+        if slug != "glossary":
+            build_guide(slug)
+    build_glossary()
+    build_quiz()
     build_checklist()
-    total = sum(count_tips(p) for p in PAGES)
-    print("built index.html and", len(PAGES), "pages,", total, "items total")
+    build_posters()
+    build_home()
+    print(f"index.html, {len(GUIDES) + 2} pages in content/ and {len(POSTERS)} posters")
 
 
 if __name__ == "__main__":
