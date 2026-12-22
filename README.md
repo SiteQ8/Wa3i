@@ -28,10 +28,14 @@
 
 النصوص كلها في مجلد `content` بصيغة Markdown، فإذا وجدت خطأ أو كانت عندك إضافة فعدل الملف وأرسل طلب دمج، ثم تبنى الصفحات بهذين الأمرين:
 
+</div>
+
 ```bash
 pip install markdown
 python3 build.py
 ```
+
+<div dir="rtl">
 
 في ملف الاختبار `content/quiz.md` لكل رسالة سطر فيه نصها ثم `phishing` أو `safe` ثم السبب، وما بين <code dir="ltr">[[</code> و<code dir="ltr">]]</code> هو ما يظلل بعد الجواب.
 
