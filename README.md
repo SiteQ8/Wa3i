@@ -33,7 +33,7 @@ pip install markdown
 python3 build.py
 ```
 
-في ملف الاختبار `content/quiz.md` لكل رسالة سطر فيه نصها ثم `phishing` أو `safe` ثم السبب، وما بين `[[` و`]]` هو ما يظلل بعد الجواب.
+في ملف الاختبار `content/quiz.md` لكل رسالة سطر فيه نصها ثم `phishing` أو `safe` ثم السبب، وما بين <code dir="ltr">[[</code> و<code dir="ltr">]]</code> هو ما يظلل بعد الجواب.
 
 في مجلد `posters` صفحة لكل ملصق تطبع من المتصفح أو تحفظ بصيغة PDF.
 
@@ -52,7 +52,7 @@ It is a static site with no trackers. The texts are Markdown files in `content/`
 
 Wa3i is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a new trick spreads in the Gulf, a message like it is written for the quiz, and the awareness chapter then takes its examples from there. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The messages in the quiz are modelled on tricks that are going round in the Gulf. A new trick gets a message of its own, and the awareness chapter takes its examples from these. It adds:
 
 - The rules of the six Gulf states told briefly, for a reader outside the profession (chapter 4, Laws, Regulations, and Standards)
 - Seventy terms in Arabic and English, each explained in one line (chapter 5, Principles of Security Engineering and Risk)
@@ -71,11 +71,11 @@ The [About page](https://siteq8.github.io/Wa3i/about/en/) shows where each of th
 
 موقع توعية لمن لا يعمل في التقنية، فيه أدلة قصيرة تحمي الحسابات والمال والأسرة، واختبار لرسائل الاحتيال، ومواد لشهر أكتوبر.
 
-أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين تنتشر في الخليج العربي حيلة جديدة تكتب في الاختبار رسالة على مثالها، ثم تؤخذ منها أمثلة فصل التوعية.
+رسائل الاختبار مكتوبة على مثال الحيل المنتشرة في الخليج العربي، فكلما ظهرت حيلة كتبت لها رسالة، ومن هذه الرسائل تؤخذ أمثلة فصل التوعية.
 
 - سبعون مصطلحا بالعربية والإنجليزية ومعنى كل منها في سطر (الفصل 1، مدخل إلى أمن المعلومات)
 - خلاصة لأطر دول الخليج العربي الست يفهمها غير المختص (الفصل 4، الحوكمة والسياسات والأطر والامتثال)

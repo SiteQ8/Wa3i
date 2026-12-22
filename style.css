@@ -67,7 +67,7 @@ main { flex: 1 0 auto; }
 .sample sup { margin-inline-start: .3em; font-size: .7em; font-weight: 600; line-height: 1; }
 .sample ol { margin-top: 20px; counter-reset: why; }
 .sample li { display: flex; gap: 14px; padding: 4px 0; counter-increment: why; }
-.sample li::before { content: counter(why); color: var(--yellow); font-weight: 600; }
+.sample li::before { content: counter(why); flex: none; width: .8em; color: var(--yellow); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .guides { padding-top: 80px; padding-bottom: 80px; }
 .guides > h2, .october h2 { font-size: 34px; }
@@ -99,14 +99,14 @@ main { flex: 1 0 auto; }
 .toc ol { counter-reset: part; }
 .toc li { display: flex; gap: 12px; padding: 5px 0; line-height: 1.75; counter-increment: part; }
 .toc li::before { content: counter(part); flex: none; min-width: 1.4em; color: var(--soft); }
-.toc a { color: var(--ink); text-decoration: none; }
+.toc a { color: var(--ink); text-decoration: none; text-wrap: balance; }
 .toc a:hover { text-decoration: underline; }
 .read h1, .plain h1 { font-size: clamp(32px, 4vw, 46px); line-height: 1.45; }
 .meta { margin: 8px 0 28px; color: var(--soft); font-size: 17px; }
 .intro { font-size: 20px; }
 article h2 { display: grid; grid-template-columns: 48px minmax(0, 1fr); margin: 52px 0 10px; font-size: 25px; }
 article h2 b { color: var(--soft); font-weight: 600; }
-article h2 small { margin-inline-start: 6px; font-size: 16px; }
+article h2 small { display: inline-block; margin-right: 6px; font-size: 16px; text-align: right; }
 article h2 ~ p { padding-inline-start: 48px; }
 .after { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
 .next { display: block; margin-bottom: 20px; font-size: 24px; font-weight: 600; line-height: 1.6; }
@@ -124,7 +124,7 @@ article h2 ~ p { padding-inline-start: 48px; }
 .terms { margin: 0; }
 .term { padding: 20px 0; border-bottom: 1px solid var(--line); }
 .term dt { font-size: 20px; font-weight: 600; line-height: 1.7; }
-.term dt small { margin-inline-start: 8px; font-size: 16px; }
+.term dt small { display: inline-block; margin-right: 8px; font-size: 16px; text-align: right; }
 .term dd { margin: 0; color: var(--soft); }
 .none { margin-top: 32px; }
 
@@ -133,14 +133,14 @@ article h2 ~ p { padding-inline-start: 48px; }
 .count { margin: 12px 0 20px; color: var(--soft); font-size: 17px; }
 .quiz blockquote { margin: 0; padding: 36px 40px; border-radius: 6px; background: var(--tint); font-size: 23px; line-height: 2.2; }
 .quiz mark { background: none; padding: .12em 0; }
-.quiz .told mark { background: var(--yellow); padding: .12em .28em; }
+.quiz .told mark { background: var(--yellow); box-shadow: .14em 0 var(--yellow), -.14em 0 var(--yellow); }
 .answers { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 #q-ask .btn { flex: 1; min-height: 64px; font-size: 20px; }
 .verdict { margin-top: 28px; }
 .verdict h2 { font-size: 24px; }
 .verdict h2.right { color: var(--go); }
 .verdict h2.wrong { color: var(--stop); }
-.verdict p { font-size: 19px; }
+.verdict p { margin-bottom: 24px; font-size: 19px; }
 #q-score { margin-bottom: 8px; font-size: 34px; }
 #q-end p { margin: 24px 0 0; }
 #q-end #q-word { margin: 0; }
@@ -183,6 +183,8 @@ article h2 ~ p { padding-inline-start: 48px; }
   .intro { font-size: 18px; }
   article h2 { grid-template-columns: 36px minmax(0, 1fr); margin-top: 40px; font-size: 22px; }
   article h2 ~ p { padding-inline-start: 0; }
+  article h2:has(small) { text-wrap: wrap; }
+  article h2 small, .term dt small { margin-right: 0; }
   .handout { padding: 20px; }
   .plain { padding-top: 40px; padding-bottom: 64px; }
   .quiz blockquote { padding: 24px 20px; font-size: 20px; }

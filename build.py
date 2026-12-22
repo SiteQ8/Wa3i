@@ -26,7 +26,7 @@ GUIDES = {
     "ai-security": ("الذكاء الاصطناعي والاحتيال", "الأصوات المقلدة والمقاطع المصنوعة، وما لا تكتبه في أدوات المحادثة.", ("نصائح", "نصيحة")),
     "for-parents-teachers": ("للأهل والمعلمين", "كيف تتحدث مع طفلك عن الإنترنت، وماذا تفعل في التنمر والابتزاز.", ("إرشادات", "إرشادا")),
     "small-business": ("الأمن للمؤسسات الصغيرة", "ما تبدأ به شركة صغيرة ليس فيها فريق أمن ولا ميزانية كبيرة.", ("خطوات", "خطوة")),
-    "gulf-frameworks": ("الأطر التنظيمية في الخليج العربي", "من يصدر كل إطار في الدول الست، ومن يلتزم به.", ("أطر", "إطارا")),
+    "gulf-frameworks": ("الأطر التنظيمية في الخليج العربي", "من يصدر كل إطار في الدول الست، ومن يلتزم به.", ("أقسام", "قسما")),
     "concepts": ("مفاهيم الأمن السيبراني", "من جدار الحماية إلى مفتاح المرور، كل مفهوم في سطور ومعه مثال.", ("مفاهيم", "مفهوما")),
     "glossary": ("مسرد المصطلحات", "المصطلح بالعربية والإنجليزية ومعناه في سطر، ومعه بحث.", ("مصطلحات", "مصطلحا")),
     "october-awareness": ("أكتوبر شهر التوعية", "سبع خطوات لأسبوع واحد، وقائمة تطبعها، وملصقات لمكان العمل أو المدرسة.", ("خطوات", "خطوة")),
@@ -44,7 +44,7 @@ ORDER = [slug for _, _, slugs in GROUPS for slug in slugs]
 
 # The message of the home page, and why each marked part of it is suspicious.
 SAMPLE = ("عميلنا العزيز، [[سيوقف حسابك خلال 24 ساعة]] إذا لم تدخل الرابط [[bank-update.example]] "
-          "وتكتب [[رقم البطاقة والرمز السري]].")
+          "وتكتب [[رقم البطاقة والرمز السري.]]")
 SAMPLE_WHY = ["يهددك ويستعجلك حتى لا تفكر", "الرابط لا يعود إلى موقع البنك", "البنك لا يطلب رمزك السري في رسالة"]
 
 POSTERS = [
@@ -110,8 +110,14 @@ def minutes(text):
 
 
 def marked(text):
-    """[[ ]] is a part of a message that gives it away"""
-    return re.sub(r"\[\[(.+?)\]\]", r"<mark>\1</mark>", esc(text))
+    """[[ ]] is a part of a message that gives it away, and a number stays on the line of the word before it"""
+    text = re.sub(r" (?=\d)", "\u00a0", esc(text))
+    return re.sub(r"\[\[(.+?)\]\]", r"<mark>\1</mark>", text)
+
+
+def in_order(text):
+    """3-2-1 is read from the left inside an Arabic line too"""
+    return re.sub(r"\d+(?:-\d+)+", r'<bdi dir="ltr">\g<0></bdi>', text)
 
 
 # ------------------------------------------------------------------ the frame
@@ -185,6 +191,7 @@ def build_guide(slug):
         number, words = found.group(1), found.group(2)
         latin = re.match(r"(.+?) \(([A-Za-z0-9][^()]*)\)$", words)
         name, second = (latin.group(1), latin.group(2)) if latin else (words, "")
+        name = in_order(name)
         toc.append(f'<li><a href="#n{number}">{name}</a></li>')
         small = f' <small lang="en" dir="ltr">{second}</small>' if second else ""
         return f'<h2 id="n{number}"><b>{number}</b><span>{name}{small}</span></h2>'
@@ -208,7 +215,7 @@ def build_guide(slug):
 {extra}<h2{rest}
     <div class="after">
       <a class="next" href="{following}.html"><span>الدليل التالي</span>{esc(GUIDES[following][0])}</a>
-      <p>وجدت خطأ أو عندك إضافة، <a href="{REPO}/edit/main/content/{slug}.md">عدل النص على GitHub</a>.</p>
+      <p>إذا وجدت خطأ أو كانت عندك إضافة <a href="{REPO}/edit/main/content/{slug}.md">فعدل النص على GitHub.</a></p>
     </div>
   </article>
 </main>""", here=slug)
