@@ -134,7 +134,7 @@ def guide_parts(path):
 def page(path, title, desc, main, here="", cls=""):
     up = "../" if "/" in path else ""
     style, guide = guide_parts(path)
-    links = [("content/quiz.html", "الاختبار", "quiz"), ("content/glossary.html", "المصطلحات", "glossary"), ("about/", "عن الموقع", "about")]
+    links = [("content/quiz.html", "الاختبار", "quiz"), ("content/glossary.html", "المصطلحات", "glossary"), ("about/", "كيف يعمل", "about")]
     if here != "home":
         links.insert(0, ("#guides", "الأدلة", "guides"))
     nav = "".join(f'<a class="nav" href="{up}{href}"{" aria-current=page" if key == here else ""}>{text}</a>\n      ' for href, text, key in links)
@@ -160,7 +160,7 @@ def page(path, title, desc, main, here="", cls=""):
 <body{f' class="{cls}"' if cls else ''}>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="{up or './'}"><img src="{up}about/mark.svg" width="44" height="44" alt="">وعي</a>
+    <a class="brand" href="{up or './'}"><img src="{up}about/mark.svg" width="36" height="36" alt=""><span>وعي</span></a>
     <nav aria-label="أقسام الموقع">
       {nav.rstrip()}
     </nav>
@@ -329,7 +329,7 @@ def build_home():
   <div class="wrap">
     <div>
       <h1>توقف قبل أن تضغط</h1>
-      <p>أغلب الاحتيال يبدأ برسالة تستعجلك، وفي «وعي» أدلة قصيرة تحمي حساباتك ومالك وأهلك، كتبها علي العنزي لمن لا يعمل في التقنية.</p>
+      <p>أغلب الاحتيال يبدأ برسالة تستعجلك، وهنا أدلة قصيرة تحمي حساباتك ومالك وأهلك.</p>
       <p class="go"><a class="btn first" href="content/quiz.html">اختبر نفسك في {counted(quiz, QUIZ[2])}</a> <a class="btn" href="#guides">اقرأ الأدلة</a></p>
     </div>
     <figure class="sample">
@@ -377,7 +377,7 @@ def build_posters():
 <link rel="icon" type="image/svg+xml" href="../about/mark.svg">
 <link rel="stylesheet" href="poster.css">
 </head>
-<body class="{poster['slug']}">
+<body>
 <header>
   <h1>{esc(poster['title'])}</h1>
   <p>{esc(poster['sub'])}</p>
@@ -385,10 +385,11 @@ def build_posters():
 <ol>{points}</ol>
 <p class="end">{esc(poster['end'])}</p>
 <footer>
-  <img src="../about/mark.svg" width="64" height="64" alt="">
-  <div><strong>وعي</strong><span dir="ltr">siteq8.github.io/Wa3i</span></div>
+  <img src="../about/mark.svg" width="56" height="56" alt="">
+  <strong>وعي</strong>
+  <div><span dir="ltr">siteq8.github.io/Wa3i</span></div>
   <p>ضع كاميرا هاتفك على الرمز لتقرأ الأدلة وتجرب الاختبار</p>
-  <svg viewBox="-2 -2 33 33" width="112" height="112" role="img" aria-label="رمز يفتح موقع وعي"><path d="M-2 -2h33v33h-33z" fill="#fff"/><path d="{qr_path()}" fill="#0b2229" shape-rendering="crispEdges"/></svg>
+  <svg viewBox="-2 -2 33 33" width="112" height="112" role="img" aria-label="رمز يفتح موقع وعي"><path d="M-2 -2h33v33h-33z" fill="#fff"/><path d="{qr_path()}" fill="#11202c" shape-rendering="crispEdges"/></svg>
 </footer>
 </body>
 </html>

@@ -1,21 +1,24 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="Wa3i">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> وعي
+
+<!-- film -->
+![Ten seconds of the message quiz in Wa3i, in Arabic: a message that threatens to close an account is judged a scam and its signs light up, then a real verification code is taken for a scam](about/flow.gif)
+
+How to protect your accounts, your money and your family, in plain Arabic.
+
+**[Open it](https://siteq8.github.io/Wa3i/)** | [How it works](https://siteq8.github.io/Wa3i/about/en/) | [بالعربية](#ما-في-الموقع)
+<!-- /film -->
 
 <div dir="rtl">
 
-# وعي
+## ما في الموقع
 
-«وعي» موقع توعية بالأمن السيبراني لمن لا يعمل في التقنية، كتبه [علي العنزي](https://github.com/SiteQ8) بالعربية، وعنوانه [siteq8.github.io/Wa3i](https://siteq8.github.io/Wa3i/).
+<!-- film-ar -->
+كيف تحمي حساباتك ومالك وأهلك، بكلام بسيط.
 
-<img src="about/shot-ar.webp" width="100%" alt="الصفحة الأولى من وعي، وفيها رسالة احتيال ظللت علاماتها الثلاث وتحتها سبب الشك في كل منها">
+**[افتحها](https://siteq8.github.io/Wa3i/)** | [شرحها](https://siteq8.github.io/Wa3i/about/)
+<!-- /film-ar -->
 
-ما تجده فيه:
+«وعي» موقع توعية لمن لا يعمل في التقنية، كتبته بالعربية، وفيه:
 
 - أدلة قصيرة لك ولأهلك ولعملك، من كلمات المرور والأمان المالي إلى الأطر التنظيمية في دول الخليج العربي الست
 - اختبار من 12 رسالة تحكم عليها ثم ترى علاماتها
@@ -50,43 +53,25 @@ Wa3i is a cybersecurity awareness site in Arabic for people who do not work in t
 It is a static site with no trackers. The texts are Markdown files in `content/`, and `python3 build.py` writes the pages from them. The posters are pages in `posters/` that print to A4.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Wa3i is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+The messages of the quiz and the advice for parents give the chapter on people, culture and workforce its examples in my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a new trick goes round I write a message for it here first, and the chapter takes it from here.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The messages in the quiz are modelled on tricks that are going round in the Gulf. A new trick gets a message of its own, and the awareness chapter takes its examples from these. It adds:
-
-- The rules of the six Gulf states told briefly, for a reader outside the profession (chapter 4, Laws, Regulations, and Standards)
-- Seventy terms in Arabic and English, each explained in one line (chapter 5, Principles of Security Engineering and Risk)
-- Twelve messages like the ones people receive, each with the lesson to give, to help those who write their own awareness test (chapter 21, People, Culture and Workforce)
-- Advice for parents and teachers, written for people who do not know the terms of the field (chapter 21, People, Culture and Workforce)
-
-The [About page](https://siteq8.github.io/Wa3i/about/en/) shows where each of these lands in the book.
+Wa3i is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## في كتابي
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-موقع توعية لمن لا يعمل في التقنية، فيه أدلة قصيرة تحمي الحسابات والمال والأسرة، واختبار لرسائل الاحتيال، ومواد لشهر أكتوبر.
+من رسائل الاختبار وإرشادات الأهل يأخذ فصل العنصر البشري والتوعية الأمنية أمثلته في كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/)، فكلما ظهرت حيلة جديدة كتبت لها رسالة هنا ثم دخلت الفصل.
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
-
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
-
-رسائل الاختبار مكتوبة على مثال الحيل المنتشرة في الخليج العربي، فكلما ظهرت حيلة كتبت لها رسالة، ومن هذه الرسائل تؤخذ أمثلة فصل التوعية.
-
-- سبعون مصطلحا بالعربية والإنجليزية ومعنى كل منها في سطر (الفصل 1، مدخل إلى أمن المعلومات)
-- خلاصة لأطر دول الخليج العربي الست يفهمها غير المختص (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- اثنتا عشرة رسالة كالتي تصل إلى الناس، ومع كل منها الدرس الذي يقال للمتدرب، وهي عون لمن يكتب رسائله في تمرين الفصل (الفصل 17، العنصر البشري والتوعية الأمنية)
-- إرشادات للأهل والمعلمين مكتوبة لمن لا يعرف مصطلحات المجال (الفصل 17، العنصر البشري والتوعية الأمنية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/Wa3i/about/) موضع كل إضافة من فصول الكتاب.
+وعي من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
